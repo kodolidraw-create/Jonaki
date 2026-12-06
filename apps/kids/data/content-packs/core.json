@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "packId": "jonaki-core",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-06",
+  "paths": {
+    "bn": {
+      "id": "bn",
+      "label": { "bn": "বাংলা পথ", "en": "Bengali path" },
+      "description": { "bn": "শব্দ, গল্প আর চারপাশের আনন্দ", "en": "Words, stories, and everyday discovery" },
+      "lessons": [
+        {
+          "id": "bn-senses-01",
+          "order": 1,
+          "title": { "bn": "চারপাশের শব্দ", "en": "Sounds Around Us" },
+          "objective": { "bn": "শব্দ শুনে চিনতে শেখা", "en": "Notice and name sounds" },
+          "imageKey": "jonaki-mascot",
+          "exercises": [
+            {
+              "id": "bn-senses-01-read",
+              "type": "listen",
+              "prompt": { "bn": "চুপ করে চারপাশের শব্দ শোনো।", "en": "Pause and listen to the sounds around you." },
+              "helper": { "bn": "জোনাকির সঙ্গে ধীরে ধীরে পড়ি।", "en": "Read it slowly with Jonaki." },
+              "audioText": { "bn": "চুপ করে চারপাশের শব্দ শোনো। পাখির ডাক, পাতার মর্মর আর নদীর জল—সবই আমাদের কিছু বলে।", "en": "Pause and listen to the sounds around you. Birds, rustling leaves, and flowing water all tell us something." }
+            },
+            {
+              "id": "bn-senses-01-choice",
+              "type": "choice",
+              "prompt": { "bn": "কোনটি শব্দ করতে পারে?", "en": "Which one can make a sound?" },
+              "options": [
+                { "id": "bird", "label": { "bn": "পাখি", "en": "Bird" } },
+                { "id": "cloud", "label": { "bn": "মেঘ", "en": "Cloud" } },
+                { "id": "shadow", "label": { "bn": "ছায়া", "en": "Shadow" } }
+              ],
+              "answerId": "bird"
+            }
+          ]
+        },
+        {
+          "id": "bn-colors-01",
+          "order": 2,
+          "title": { "bn": "রঙের বাগান", "en": "Garden of Colors" },
+          "objective": { "bn": "রঙের নাম বলা", "en": "Name familiar colors" },
+          "imageKey": "jonaki-mascot",
+          "exercises": [
+            {
+              "id": "bn-colors-01-read",
+              "type": "listen",
+              "prompt": { "bn": "জোনাকির আলোটি কী রঙের?", "en": "What color is Jonaki's light?" },
+              "helper": { "bn": "ছবির দিকে তাকিয়ে বলো।", "en": "Look at the picture and say it." },
+              "audioText": { "bn": "জোনাকির আলো হলুদ রঙের।", "en": "Jonaki's light is yellow." }
+            },
+            {
+              "id": "bn-colors-01-choice",
+              "type": "choice",
+              "prompt": { "bn": "হলুদ কোনটি?", "en": "Which one is yellow?" },
+              "options": [
+                { "id": "yellow", "label": { "bn": "হলুদ", "en": "Yellow" } },
+                { "id": "blue", "label": { "bn": "নীল", "en": "Blue" } },
+                { "id": "green", "label": { "bn": "সবুজ", "en": "Green" } }
+              ],
+              "answerId": "yellow"
+            }
+          ]
+        }
+      ]
+    },
+    "en": {
+      "id": "en",
+      "label": { "bn": "ইংরেজি পথ", "en": "English path" },
+      "description": { "bn": "শুনে, বলে আর পড়ে ইংরেজি শিখি", "en": "Listen, speak, and read English" },
+      "lessons": [
+        {
+          "id": "en-greetings-01",
+          "order": 1,
+          "title": { "bn": "শুভেচ্ছার শব্দ", "en": "Words of Greeting" },
+          "objective": { "bn": "সহজ শুভেচ্ছা বলা", "en": "Use a simple greeting" },
+          "imageKey": "jonaki-mascot",
+          "exercises": [
+            {
+              "id": "en-greetings-01-read",
+              "type": "listen",
+              "prompt": { "bn": "শোনো: Hello!", "en": "Listen: Hello!" },
+              "helper": { "bn": "জোনাকির সঙ্গে বলো।", "en": "Say it with Jonaki." },
+              "audioText": { "bn": "হ্যালো!", "en": "Hello!" }
+            },
+            {
+              "id": "en-greetings-01-choice",
+              "type": "choice",
+              "prompt": { "bn": "কেউ বললে Hello, তুমি কী বলবে?", "en": "What can you say when someone says Hello?" },
+              "options": [
+                { "id": "hello", "label": { "bn": "Hello", "en": "Hello" } },
+                { "id": "sleep", "label": { "bn": "Good night", "en": "Good night" } },
+                { "id": "water", "label": { "bn": "Water", "en": "Water" } }
+              ],
+              "answerId": "hello"
+            }
+          ]
+        },
+        {
+          "id": "en-colors-01",
+          "order": 2,
+          "title": { "bn": "রঙের নাম", "en": "Color Words" },
+          "objective": { "bn": "ইংরেজিতে রঙ বলা", "en": "Say colors in English" },
+          "imageKey": "jonaki-mascot",
+          "exercises": [
+            {
+              "id": "en-colors-01-read",
+              "type": "listen",
+              "prompt": { "bn": "শোনো: yellow", "en": "Listen: yellow" },
+              "helper": { "bn": "শব্দটি ধীরে বলো।", "en": "Say the word slowly." },
+              "audioText": { "bn": "হলুদ", "en": "Yellow" }
+            },
+            {
+              "id": "en-colors-01-choice",
+              "type": "choice",
+              "prompt": { "bn": "কোন শব্দটি হলুদের নাম?", "en": "Which word names the yellow color?" },
+              "options": [
+                { "id": "yellow", "label": { "bn": "Yellow", "en": "Yellow" } },
+                { "id": "blue", "label": { "bn": "Blue", "en": "Blue" } },
+                { "id": "green", "label": { "bn": "Green", "en": "Green" } }
+              ],
+              "answerId": "yellow"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

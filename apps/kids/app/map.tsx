@@ -2,19 +2,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { COLORS, FONTS, RADIUS, SHADOW } from "@/constants/jonaki";
+import { getPath, type LearningPath } from "@/lib/lesson-engine";
+import { isLessonComplete, loadProgress, setActivePath, type ProgressState } from "@/lib/progress-store";
 
-const nodes = [
-  { id: 1, top: 600, left: 0.16, titleBn: "শুনে দেখি", titleEn: "Listen", status: "completed" as const, color: COLORS.peach },
-  { id: 2, top: 470, left: 0.72, titleBn: "ছবি দেখি", titleEn: "Pictures", status: "current" as const, color: COLORS.brightYellow },
-  { id: 3, top: 340, left: 0.27, titleBn: "শব্দ খুঁজি", titleEn: "Sounds", status: "locked" as const, color: COLORS.skyBlue },
-  { id: 4, top: 212, left: 0.68, titleBn: "গুনে দেখি", titleEn: "Counting", status: "locked" as const, color: COLORS.blushPink },
-  { id: 5, top: 84, left: 0.36, titleBn: "আলোর পথ", titleEn: "Light Path", status: "locked" as const, color: COLORS.lime },
+const pathChoices: { id: LearningPath; color: string }[] = [
+  { id: "bn", color: COLORS.freshGreen },
+  { id: "en", color: COLORS.skyBlue },
 ];
 
 export default function HomeMapScreen() {
@@ -22,18 +21,43 @@ export default function HomeMapScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [childName, setChildName] = useState("বন্ধু");
+  const [path, setPath] = useState<LearningPath>("bn");
+  const [progress, setProgress] = useState<ProgressState>();
+  const pathDefinition = getPath(path);
 
   useEffect(() => {
-    AsyncStorage.getItem("jonaki.profile").then((stored) => {
+    Promise.all([AsyncStorage.getItem("jonaki.profile"), loadProgress()]).then(([stored, savedProgress]) => {
+      setProgress(savedProgress);
       if (!stored) return;
       try {
-        const profile = JSON.parse(stored) as { name?: string };
+        const profile = JSON.parse(stored) as { name?: string; language?: LearningPath };
         if (profile.name) setChildName(profile.name);
+        if (profile.language === "bn" || profile.language === "en") setPath(profile.language);
       } catch {
         setChildName("বন্ধু");
       }
     });
   }, []);
+
+  const nodes = useMemo(() => pathDefinition.lessons.map((lesson, index) => {
+    const complete = Boolean(progress && isLessonComplete(progress, path, lesson.id, lesson.exercises.length));
+    const previous = pathDefinition.lessons[index - 1];
+    const previousComplete = previous && progress
+      ? isLessonComplete(progress, path, previous.id, previous.exercises.length)
+      : index === 0;
+    return {
+      ...lesson,
+      top: 600 - index * 132,
+      left: [0.16, 0.72, 0.27, 0.68, 0.36][index % 5],
+      status: complete ? "completed" : index === 0 || previousComplete ? "current" : "locked",
+      color: index % 2 === 0 ? COLORS.peach : COLORS.brightYellow,
+    } as const;
+  }), [path, pathDefinition, progress]);
+
+  async function choosePath(nextPath: LearningPath) {
+    setPath(nextPath);
+    setProgress(await setActivePath(nextPath));
+  }
 
   return (
     <View style={styles.screen}>
@@ -49,13 +73,25 @@ export default function HomeMapScreen() {
               <Image source={require("@/assets/images/jonaki-mascot.png")} resizeMode="contain" style={styles.fireflySmall} />
             </View>
           </View>
+          <View style={styles.pathPicker} accessibilityRole="tablist">
+            {pathChoices.map((choice) => {
+              const selected = choice.id === path;
+              const choicePath = getPath(choice.id);
+              return (
+                <Pressable key={choice.id} onPress={() => choosePath(choice.id)} accessibilityRole="tab" accessibilityState={{ selected }} style={[styles.pathTab, selected && { backgroundColor: choice.color }]}>
+                  <Text style={styles.pathTabBn}>{choicePath.label.bn}</Text>
+                  <Text style={styles.pathTabEn}>{choicePath.label.en}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <View style={styles.chapterCard}>
-            <View style={styles.chapterIcon}><MaterialIcons name="park" size={28} color={COLORS.deepPlum} /></View>
+            <View style={[styles.chapterIcon, { backgroundColor: path === "bn" ? COLORS.freshGreen : COLORS.skyBlue }]}><MaterialIcons name="park" size={28} color={COLORS.deepPlum} /></View>
             <View style={styles.chapterCopy}>
-              <Text style={styles.chapterBn}>জঙ্গলের শুরু</Text>
-              <Text style={styles.chapterEn}>The Jungle Begins</Text>
+              <Text style={styles.chapterBn}>{pathDefinition.description.bn}</Text>
+              <Text style={styles.chapterEn}>{pathDefinition.description.en}</Text>
             </View>
-            <View style={styles.chapterPill}><Text style={styles.chapterPillText}>১</Text></View>
+            <View style={styles.chapterPill}><Text style={styles.chapterPillText}>{path === "bn" ? "অ" : "A"}</Text></View>
           </View>
         </View>
 
@@ -68,32 +104,18 @@ export default function HomeMapScreen() {
           <View style={[styles.tree, styles.treeOne]}><View style={styles.treeTop} /><View style={styles.treeTrunk} /></View>
           <View style={[styles.tree, styles.treeTwo]}><View style={styles.treeTop} /><View style={styles.treeTrunk} /></View>
           <Svg width={width} height={720} style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Path
-              d={`M ${width * 0.18} 654 C ${width * 0.82} 594, ${width * 0.82} 548, ${width * 0.72} 524 C ${width * 0.34} 450, ${width * 0.22} 414, ${width * 0.3} 374 C ${width * 0.54} 312, ${width * 0.76} 314, ${width * 0.67} 260 C ${width * 0.56} 205, ${width * 0.25} 228, ${width * 0.38} 120`}
-              fill="none"
-              stroke={COLORS.deepPlum}
-              strokeWidth={4}
-              strokeDasharray="2 13"
-              strokeLinecap="round"
-              opacity={0.78}
-            />
+            <Path d={`M ${width * 0.18} 654 C ${width * 0.82} 594, ${width * 0.82} 548, ${width * 0.72} 524 C ${width * 0.34} 450, ${width * 0.22} 414, ${width * 0.3} 374 C ${width * 0.54} 312, ${width * 0.76} 314, ${width * 0.67} 260 C ${width * 0.56} 205, ${width * 0.25} 228, ${width * 0.38} 120`} fill="none" stroke={COLORS.deepPlum} strokeWidth={4} strokeDasharray="2 13" strokeLinecap="round" opacity={0.78} />
           </Svg>
 
           {nodes.map((node) => {
             const left = width * node.left - 38;
             return (
-              <Pressable
-                key={node.id}
-                onPress={() => node.status === "current" && router.push("/lesson")}
-                accessibilityRole="button"
-                accessibilityLabel={`${node.titleBn}, ${node.titleEn}`}
-                style={[styles.node, { top: node.top, left }, node.status === "current" && styles.nodeCurrent]}
-              >
+              <Pressable key={node.id} onPress={() => node.status !== "locked" && router.push({ pathname: "/lesson", params: { path, lessonId: node.id } })} accessibilityRole="button" accessibilityLabel={`${node.title.bn}, ${node.title.en}`} style={[styles.node, { top: node.top, left }, node.status === "current" && styles.nodeCurrent]}>
                 {node.status === "current" ? <Image source={require("@/assets/images/jonaki-mascot.png")} resizeMode="contain" style={styles.nodeMascot} /> : null}
                 <View style={[styles.nodeCircle, { backgroundColor: node.status === "locked" ? `${COLORS.olive}A8` : node.color }]}>
                   {node.status === "completed" ? <MaterialIcons name="check" size={28} color={COLORS.deepPlum} /> : node.status === "locked" ? <MaterialIcons name="lock" size={23} color={COLORS.deepPlum} /> : <MaterialIcons name="play-arrow" size={32} color={COLORS.deepPlum} />}
                 </View>
-                <View style={styles.nodeLabel}><Text style={styles.nodeBn}>{node.titleBn}</Text><Text style={styles.nodeEn}>{node.titleEn}</Text></View>
+                <View style={styles.nodeLabel}><Text style={styles.nodeBn}>{node.title.bn}</Text><Text style={styles.nodeEn}>{node.title.en}</Text></View>
               </Pressable>
             );
           })}
@@ -119,8 +141,12 @@ const styles = StyleSheet.create({
   greetingEn: { color: COLORS.olive, fontFamily: FONTS.nunitoRegular, fontSize: 14, lineHeight: 21 },
   fireflyBadge: { width: 58, height: 58, borderRadius: 29, backgroundColor: COLORS.brightYellow, alignItems: "center", justifyContent: "center" },
   fireflySmall: { width: 49, height: 49 },
+  pathPicker: { flexDirection: "row", backgroundColor: `${COLORS.olive}22`, borderRadius: RADIUS.pill, padding: 4, marginTop: 14 },
+  pathTab: { flex: 1, minHeight: 50, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  pathTabBn: { color: COLORS.deepPlum, fontFamily: FONTS.hindBold, fontSize: 15, lineHeight: 21 },
+  pathTabEn: { color: COLORS.deepPlum, fontFamily: FONTS.nunitoSemiBold, fontSize: 11, lineHeight: 15, opacity: 0.78 },
   chapterCard: { marginTop: 15, minHeight: 75, borderRadius: RADIUS.card, backgroundColor: COLORS.blushPink, padding: 10, flexDirection: "row", alignItems: "center", ...SHADOW.card },
-  chapterIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: COLORS.freshGreen, alignItems: "center", justifyContent: "center" },
+  chapterIcon: { width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },
   chapterCopy: { flex: 1, marginLeft: 12 },
   chapterBn: { color: COLORS.deepPlum, fontFamily: FONTS.hindBold, fontSize: 18, lineHeight: 26 },
   chapterEn: { color: COLORS.deepPlum, fontFamily: FONTS.nunitoSemiBold, fontSize: 13, lineHeight: 19, opacity: 0.76 },
