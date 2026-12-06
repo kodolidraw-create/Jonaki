@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Easing, Image, StyleSheet, View } from "react-native";
 
 export type MascotState =
@@ -19,9 +19,9 @@ export function Mascot({
   size = 120,
   accessibilityLabel = "Jonaki firefly mascot",
 }: MascotProps) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const translateY = useRef(new Animated.Value(0)).current;
-  const rotate = useRef(new Animated.Value(0)).current;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [translateY] = useState(() => new Animated.Value(0));
+  const [rotate] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     scale.stopAnimation();

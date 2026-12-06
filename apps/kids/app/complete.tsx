@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,7 +12,7 @@ import { COLORS, FONTS, RADIUS, SHADOW } from "@/constants/jonaki";
 export default function LevelCompleteScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const stars = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  const [stars] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
 
   useEffect(() => {
     AsyncStorage.setItem("jonaki.lesson1.complete", "true");

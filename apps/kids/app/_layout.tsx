@@ -58,10 +58,6 @@ export default function RootLayout() {
     initManusRuntime();
   }, []);
 
-  if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: COLORS.deepPlum }} />;
-  }
-
   const handleSafeAreaUpdate = useCallback((metrics: Metrics) => {
     setInsets(metrics.insets);
     setFrame(metrics.frame);
@@ -101,6 +97,10 @@ export default function RootLayout() {
       },
     };
   }, [initialInsets, initialFrame]);
+
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: COLORS.deepPlum }} />;
+  }
 
   const content = (
     <GestureHandlerRootView style={{ flex: 1 }}>
