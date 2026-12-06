@@ -1,0 +1,8 @@
+# Jonaki Kids — TODO
+
+- [ ] **Splash:** Show a two-second Deep Plum splash with the supplied mascot and `জোনাকি`; no button is visible.
+- [ ] **Onboarding:** Collect the child's name, let them pick a character, and let them choose Bengali or English; save choices on-device.
+- [ ] **Home Map:** Show a winding adventure path with round lesson buttons and completed/current/locked node states.
+- [ ] **Lesson:** Load content from local JSON, show a picture, Bengali text with English below, an audio button, and a Next button.
+- [ ] **Level Complete:** Show a warm celebration with the mascot and three animated stars, then offer a path back to the map.
+- [ ] **Shared behavior:** Use the exact DESIGN.md colors and fonts; never use pure white, pure black, `wrong`, `incorrect`, or `failed`; use Olive for gentle feedback; show Bengali and English side by side; include no timers, scores, or ads.
